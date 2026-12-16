@@ -11,7 +11,7 @@ const $ = (sel) => document.querySelector(sel);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjklñ', ['enter', ...'zxcvbnm', 'back']];
 const STORE = {
   daily: 'palabrle:daily',
-  practice: 'palabrle:practice',
+  player: 'palabrle:player',
   stats: 'palabrle:stats',
   seenHelp: 'palabrle:seenHelp',
 };
@@ -21,7 +21,6 @@ const load = (k, fallback) => {
 };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let mode = 'daily';
 let game; // { answer, guesses: [], status: 'playing'|'won'|'lost', day? }
 let current = '';
 let busy = false;
@@ -36,15 +35,8 @@ function newDailyGame() {
   return { day, answer: dailyAnswer(ANSWERS, day), guesses: [], status: 'playing' };
 }
 
-function newPracticeGame(forceNew = false) {
-  const saved = load(STORE.practice, null);
-  if (!forceNew && saved && saved.status === 'playing') return saved;
-  const answer = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
-  return { answer, guesses: [], status: 'playing' };
-}
-
 function persist() {
-  save(mode === 'daily' ? STORE.daily : STORE.practice, game);
+  save(STORE.daily, game);
 }
 
 function loadStats() {
@@ -137,8 +129,7 @@ function renderAll() {
     }
   }
   paintKeyboard();
-  $('#subtitle').textContent = mode === 'daily' ? t('daily', game.day) : t('practice');
-  $('#btn-mode').classList.toggle('active', mode === 'practice');
+  $('#subtitle').textContent = t('daily', game.day);
 }
 
 function paintKeyboard() {
@@ -189,7 +180,7 @@ async function submit() {
   if (won) game.status = 'won';
   else if (game.guesses.length === MAX_GUESSES) game.status = 'lost';
   persist();
-  if (mode === 'daily' && game.status !== 'playing') recordResult(won);
+  if (game.status !== 'playing') recordResult(won);
 
   await revealRow(r, guess, states);
   [...guess].forEach((ch, i) => { keyStates[ch] = betterState(keyStates[ch], states[i]); });
@@ -227,9 +218,8 @@ function bounceRow(r) {
   });
 }
 
-function startMode(m, forceNew = false) {
-  mode = m;
-  game = m === 'daily' ? newDailyGame() : newPracticeGame(forceNew);
+function startGame() {
+  game = newDailyGame();
   current = '';
   persist();
   buildBoard();
@@ -242,10 +232,10 @@ function shareCanvas() {
   const rows = game.guesses.map((g) => ({ letters: g, states: scoreGuess(g, game.answer) }));
   const score = `${game.status === 'won' ? game.guesses.length : 'X'}/${MAX_GUESSES}`;
   return drawBoard({
-    title: mode === 'daily' ? `Palabrle #${game.day}` : t('practiceTitle'),
-    score: mode === 'daily' ? score : `${score} · ${game.answer.toUpperCase()}`,
+    title: `Palabrle #${game.day}`,
+    score,
     rows,
-    showLetters: $('#share-letters').checked || mode === 'practice',
+    showLetters: $('#share-letters').checked,
     footer: location.host ? (location.host + location.pathname).replace(/index\.html$/, '').replace(/\/$/, '') : '',
   });
 }
@@ -267,7 +257,7 @@ function openStats() {
   s.dist.forEach((n, i) => {
     const row = document.createElement('div');
     row.className = 'dist-row';
-    const hl = mode === 'daily' && game.status === 'won' && game.guesses.length === i + 1;
+    const hl = game.status === 'won' && game.guesses.length === i + 1;
     row.innerHTML = `<span>${i + 1}</span><div class="dist-bar${hl ? ' highlight' : ''}" style="width:${Math.max(8, (n / max) * 100)}%">${n}</div>`;
     dist.appendChild(row);
   });
@@ -280,14 +270,53 @@ function openStats() {
       + `<span class="answer">${game.answer.toUpperCase()}</span>`;
   }
   $('#share-area').hidden = !done;
-  $('#share-letters').parentElement.hidden = mode === 'practice';
   $('#btn-share').hidden = !canShareFiles();
-  $('#btn-new').hidden = mode !== 'practice';
-  $('#countdown').hidden = mode !== 'daily';
   if (done) updatePreview();
 
   const dlg = $('#dlg-stats');
   if (!dlg.open) dlg.showModal();
+}
+
+// ---------- Jugador ----------
+
+const MAX_NAME = 20;
+const getPlayer = () => localStorage.getItem(STORE.player) || '';
+
+function cleanName(raw) {
+  return raw.normalize('NFC').replace(/\s+/g, ' ').trim();
+}
+
+function openPlayer() {
+  const dlg = $('#dlg-player');
+  const required = !getPlayer();
+  dlg.classList.toggle('locked', required);
+  dlg.querySelector('[data-close]').hidden = required;
+  $('#player-name').value = getPlayer();
+  $('#player-error').hidden = true;
+  dlg.showModal();
+  $('#player-name').focus();
+}
+
+function savePlayer(e) {
+  e.preventDefault();
+  const name = cleanName($('#player-name').value);
+  if (name.length < 2 || name.length > MAX_NAME) {
+    $('#player-error').hidden = false;
+    return;
+  }
+  const first = !getPlayer();
+  localStorage.setItem(STORE.player, name);
+  $('#dlg-player').close();
+  renderPlayer();
+  toast(t('playerSaved', name));
+  if (first && !localStorage.getItem(STORE.seenHelp)) {
+    localStorage.setItem(STORE.seenHelp, '1');
+    $('#dlg-help').showModal();
+  }
+}
+
+function renderPlayer() {
+  $('#stats-player').textContent = getPlayer() ? t('playingAs', getPlayer()) : '';
 }
 
 async function onCopy() {
@@ -319,7 +348,7 @@ function tickCountdown() {
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
   const ss = String(s % 60).padStart(2, '0');
   $('#countdown').textContent = t('nextWord', `${hh}:${mm}:${ss}`);
-  if (mode === 'daily' && game.day !== dayNumber() && !$('#dlg-stats').open) startMode('daily');
+  if (game.day !== dayNumber() && !$('#dlg-stats').open) startGame();
 }
 
 // ---------- Inicio ----------
@@ -327,6 +356,7 @@ function tickCountdown() {
 function applyLang(lang, persist) {
   setLang(lang, persist);
   if (game) renderAll();
+  renderPlayer();
   if ($('#dlg-stats').open) openStats();
   tickCountdown();
 }
@@ -334,7 +364,7 @@ function applyLang(lang, persist) {
 function init() {
   buildKeyboard();
   setLang(detectLang());
-  startMode('daily');
+  startGame();
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
@@ -349,24 +379,30 @@ function init() {
   $('#btn-lang').onclick = () => applyLang(getLang() === 'es' ? 'en' : 'es', true);
   $('#btn-help').onclick = () => $('#dlg-help').showModal();
   $('#btn-stats').onclick = openStats;
-  $('#btn-mode').onclick = () => {
-    startMode(mode === 'daily' ? 'practice' : 'daily');
-    toast(t(mode === 'daily' ? 'toDaily' : 'toPractice'));
-  };
+  $('#btn-player').onclick = openPlayer;
+  $('#player-form').onsubmit = savePlayer;
+  $('#player-name').oninput = () => { $('#player-error').hidden = true; };
   $('#btn-copy').onclick = onCopy;
   $('#btn-share').onclick = onShare;
-  $('#btn-new').onclick = () => { $('#dlg-stats').close(); startMode('practice', true); };
   $('#share-letters').onchange = updatePreview;
 
   document.querySelectorAll('dialog').forEach((d) => {
     d.addEventListener('click', (e) => {
       const r = d.getBoundingClientRect();
       const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      if (d.classList.contains('locked')) return;
       if ((e.target === d && outside) || e.target.closest('[data-close]')) d.close();
     });
   });
 
-  if (!localStorage.getItem(STORE.seenHelp)) {
+  // Sin nombre no se puede cerrar la ventana del jugador.
+  $('#dlg-player').addEventListener('cancel', (e) => {
+    if ($('#dlg-player').classList.contains('locked')) e.preventDefault();
+  });
+
+  renderPlayer();
+  if (!getPlayer()) openPlayer();
+  else if (!localStorage.getItem(STORE.seenHelp)) {
     localStorage.setItem(STORE.seenHelp, '1');
     $('#dlg-help').showModal();
   }

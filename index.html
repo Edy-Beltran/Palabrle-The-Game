@@ -25,7 +25,9 @@
       <span class="subtitle" id="subtitle"></span>
     </div>
     <div class="topbar-right">
-      <button class="icon-btn" id="btn-mode" data-i18n-label="modeBtn">∞</button>
+      <button class="icon-btn" id="btn-player" data-i18n-label="player">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.2 0-8 2.1-8 5v2h16v-2c0-2.9-3.8-5-8-5z"/></svg>
+      </button>
       <button class="icon-btn" id="btn-stats" data-i18n-label="stats">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 20h3V10H4v10zm6.5 0h3V4h-3v16zM17 20h3v-7h-3v7z"/></svg>
       </button>
@@ -52,6 +54,7 @@
     <button class="close" data-close data-i18n-label="close">×</button>
     <div id="result-banner" class="result-banner" hidden></div>
     <h2 data-i18n="stats">Estadísticas</h2>
+    <p class="stats-player" id="stats-player"></p>
     <div class="stats-grid">
       <div><span id="st-played">0</span><small data-i18n="played">Jugadas</small></div>
       <div><span id="st-pct">0</span><small data-i18n="winPct">% Ganadas</small></div>
@@ -68,8 +71,20 @@
         <button class="btn" id="btn-share" data-i18n="share" hidden>Compartir…</button>
       </div>
       <p class="countdown" id="countdown"></p>
-      <button class="btn ghost" id="btn-new" data-i18n="newWord" hidden>Otra palabra</button>
     </div>
+  </dialog>
+
+ <!-- Nombre del jugador -->
+  <dialog id="dlg-player" class="modal">
+    <button class="close" data-close data-i18n-label="close">×</button>
+    <h2 data-i18n="playerTitle">Tu nombre</h2>
+    <p class="note" data-i18n="playerHint"></p>
+    <form id="player-form" class="player-form" autocomplete="off">
+      <input id="player-name" class="text-input" type="text" maxlength="20" required
+             autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <p class="field-error" id="player-error" data-i18n="playerError" hidden></p>
+      <button class="btn primary" type="submit" data-i18n="save">Guardar</button>
+    </form>
   </dialog>
 
   <script type="module" src="js/game.js"></script>

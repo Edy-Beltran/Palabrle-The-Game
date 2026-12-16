@@ -4,11 +4,9 @@ const STRINGS = {
   es: {
     htmlLang: 'es-419',
     daily: (n) => `Palabra del día #${n}`,
-    practice: 'Modo práctica',
-    practiceTitle: 'Palabrle · Práctica',
     help: 'Cómo jugar',
     stats: 'Estadísticas',
-    modeBtn: 'Modo práctica',
+    player: 'Jugador',
     langBtn: 'EN',
     langLabel: 'Switch to English',
     close: 'Cerrar',
@@ -19,8 +17,6 @@ const STRINGS = {
     win: ['¡Genial!', '¡Increíble!', '¡Muy bien!', '¡Bien hecho!', '¡Uf, casi!', '¡Por poco!'],
     copied: '¡Imagen copiada! Pégala en tu chat',
     downloaded: 'Tu navegador no deja copiar imágenes: se descargó',
-    toDaily: 'Palabra del día',
-    toPractice: 'Modo práctica',
     wonBanner: '¡Lo lograste! La palabra era',
     lostBanner: 'La palabra era',
     played: 'Jugadas',
@@ -31,7 +27,12 @@ const STRINGS = {
     showLetters: 'Mostrar letras en la imagen (spoiler)',
     copy: 'Copiar imagen',
     share: 'Compartir…',
-    newWord: 'Otra palabra',
+    playerTitle: 'Tu nombre',
+    playerHint: 'Así aparecerás en los rankings con tus amigos.',
+    playerError: 'Escribe un nombre de 2 a 20 caracteres.',
+    save: 'Guardar',
+    playerSaved: (n) => `¡Hola, ${n}!`,
+    playingAs: (n) => `Jugando como ${n}`,
     nextWord: (t) => `Siguiente palabra en ${t}`,
     previewAlt: 'Vista previa de la imagen para compartir',
     helpHtml: `
@@ -46,16 +47,14 @@ const STRINGS = {
         <p><strong>D</strong> no está en la palabra.</p>
       </div>
       <p class="note">No hace falta escribir acentos: <strong>ARBOL</strong> vale por <strong>ÁRBOL</strong>. La <strong>Ñ</strong> sí cuenta como letra distinta.</p>
-      <p class="note">Hay una palabra nueva cada día, la misma para todos. Con <strong>∞</strong> puedes jugar el modo práctica sin límite.</p>`,
+      <p class="note">Hay una palabra nueva cada día, la misma para todos.</p>`,
   },
   en: {
     htmlLang: 'en',
     daily: (n) => `Daily word #${n}`,
-    practice: 'Practice mode',
-    practiceTitle: 'Palabrle · Practice',
     help: 'How to play',
     stats: 'Statistics',
-    modeBtn: 'Practice mode',
+    player: 'Player',
     langBtn: 'ES',
     langLabel: 'Cambiar a español',
     close: 'Close',
@@ -66,8 +65,6 @@ const STRINGS = {
     win: ['Genius!', 'Amazing!', 'Great!', 'Well done!', 'Phew, close!', 'Just made it!'],
     copied: 'Image copied! Paste it in your chat',
     downloaded: "Your browser can't copy images, so it was downloaded",
-    toDaily: 'Daily word',
-    toPractice: 'Practice mode',
     wonBanner: 'You got it! The word was',
     lostBanner: 'The word was',
     played: 'Played',
@@ -78,7 +75,12 @@ const STRINGS = {
     showLetters: 'Show letters in the image (spoiler)',
     copy: 'Copy image',
     share: 'Share…',
-    newWord: 'New word',
+    playerTitle: 'Your name',
+    playerHint: "This is how you'll show up in the rankings with your friends.",
+    playerError: 'Enter a name between 2 and 20 characters.',
+    save: 'Save',
+    playerSaved: (n) => `Hi, ${n}!`,
+    playingAs: (n) => `Playing as ${n}`,
     nextWord: (t) => `Next word in ${t}`,
     previewAlt: 'Preview of the image to share',
     helpHtml: `
@@ -94,7 +96,7 @@ const STRINGS = {
       </div>
       <p class="note">All words are in <strong>Latin American Spanish</strong>, and every guess must be a real Spanish word.</p>
       <p class="note">You don't need to type accents: <strong>ARBOL</strong> counts as <strong>ÁRBOL</strong>. But <strong>Ñ</strong> is its own letter, different from N.</p>
-      <p class="note">There's a new word every day, the same for everyone. Tap <strong>∞</strong> to play unlimited practice games.</p>`,
+      <p class="note">There's a new word every day, the same for everyone.</p>`,
   },
 };
 
