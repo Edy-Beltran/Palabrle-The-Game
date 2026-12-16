@@ -1,0 +1,15 @@
+{
+  "name": "palabrle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Juego de adivinar palabras de 5 letras en español latino.",
+  "scripts": {
+    "build:words": "node scripts/build-words.mjs",
+    "test": "node --test tests/*.test.js",
+    "start": "npx --yes serve -l 8080 ."
+  },
+  "devDependencies": {
+    "an-array-of-spanish-words": "2.0.0"
+  }
+}
