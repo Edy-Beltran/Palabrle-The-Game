@@ -1,11 +1,12 @@
 // Service worker: guarda los archivos del juego para que funcione sin internet.
 // Sube el número de versión cuando cambies cualquier archivo.
-const CACHE = 'palabrle-v1';
+const CACHE = 'palabrle-v3';
 const FILES = [
   './',
   'index.html',
   'css/styles.css',
   'js/game.js',
+  'js/i18n.js',
   'js/logic.js',
   'js/share.js',
   'js/words.js',

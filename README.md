@@ -2,10 +2,12 @@
 
 Juego de adivinar la palabra del día en 6 intentos, con palabras de 5 letras en **español latino**.
 
+*Guess the daily 5-letter Spanish word in 6 tries. The interface is available in English (tap **EN**).*
+
+- La interfaz está en **español o inglés** (botón ES/EN); las palabras siempre son en español. El idioma se elige solo según el navegador y se puede cambiar.
 - Una palabra nueva cada día, la misma para todos (el día 1 fue el 16 de diciembre de 2026).
 - No hace falta escribir acentos (ARBOL vale por ÁRBOL), pero la **Ñ** cuenta como letra propia.
 - **Compartir:** al terminar, el botón *Copiar imagen* copia una imagen del tablero al portapapeles para pegarla en WhatsApp u otro chat. Por defecto la imagen solo muestra los colores, para no revelar la palabra. Hay una casilla para incluir las letras.
-- Modo práctica (∞) con palabras al azar ilimitadas.
 - Estadísticas y racha guardadas en el teléfono de cada jugador.
 - Se puede instalar como app (PWA) y funciona sin internet.
 

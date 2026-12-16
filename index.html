@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Palabrle</title>
-  <meta name="description" content="Adivina la palabra del día en 6 intentos. Palabras de 5 letras en español latino.">
+  <meta name="description" content="Adivina la palabra del día en 6 intentos. Palabras de 5 letras en español latino. / Guess the daily 5-letter Spanish word in 6 tries.">
   <meta name="theme-color" content="#14161c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -16,14 +16,16 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="icon-btn" id="btn-help" aria-label="Cómo jugar">?</button>
+    <div class="topbar-left">
+      <button class="icon-btn" id="btn-help" data-i18n-label="help">?</button>
+      <button class="icon-btn lang-btn" id="btn-lang" data-i18n="langBtn" data-i18n-label="langLabel">EN</button>
+    </div>
     <div class="brand">
       <h1>Palabrle</h1>
-      <span class="subtitle" id="subtitle">Palabra del día</span>
+      <span class="subtitle" id="subtitle"></span>
     </div>
     <div class="topbar-right">
-      <button class="icon-btn" id="btn-mode" aria-label="Cambiar modo" title="Modo práctica">∞</button>
-      <button class="icon-btn" id="btn-stats" aria-label="Estadísticas">
+      <button class="icon-btn" id="btn-stats" data-i18n-label="stats">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 20h3V10H4v10zm6.5 0h3V4h-3v16zM17 20h3v-7h-3v7z"/></svg>
       </button>
     </div>
@@ -39,44 +41,32 @@
 
   <!-- Cómo jugar -->
   <dialog id="dlg-help" class="modal">
-    <button class="close" data-close aria-label="Cerrar">×</button>
-    <h2>Cómo jugar</h2>
-    <p>Adivina la palabra secreta de <strong>5 letras</strong> en <strong>6 intentos</strong>.</p>
-    <p>Después de cada intento, los colores te dan pistas:</p>
-    <div class="example">
-      <div class="mini-row"><span class="mini correct">G</span><span class="mini">A</span><span class="mini">T</span><span class="mini">O</span><span class="mini">S</span></div>
-      <p><strong>G</strong> está en la palabra y en el lugar correcto.</p>
-      <div class="mini-row"><span class="mini">P</span><span class="mini present">L</span><span class="mini">A</span><span class="mini">Y</span><span class="mini">A</span></div>
-      <p><strong>L</strong> está en la palabra pero en otro lugar.</p>
-      <div class="mini-row"><span class="mini">M</span><span class="mini">U</span><span class="mini">N</span><span class="mini absent">D</span><span class="mini">O</span></div>
-      <p><strong>D</strong> no está en la palabra.</p>
-    </div>
-    <p class="note">No hace falta escribir acentos: <strong>ARBOL</strong> vale por <strong>ÁRBOL</strong>. La <strong>Ñ</strong> sí cuenta como letra distinta.</p>
-    <p class="note">Hay una palabra nueva cada día, la misma para todos. Con <strong>∞</strong> puedes jugar el modo práctica sin límite.</p>
+    <button class="close" data-close data-i18n-label="close">×</button>
+    <h2 data-i18n="help">Cómo jugar</h2>
+    <div data-i18n-html="helpHtml"></div>
   </dialog>
 
   <!-- Estadísticas y compartir -->
   <dialog id="dlg-stats" class="modal">
-    <button class="close" data-close aria-label="Cerrar">×</button>
+    <button class="close" data-close data-i18n-label="close">×</button>
     <div id="result-banner" class="result-banner" hidden></div>
-    <h2>Estadísticas</h2>
+    <h2 data-i18n="stats">Estadísticas</h2>
     <div class="stats-grid">
-      <div><span id="st-played">0</span><small>Jugadas</small></div>
-      <div><span id="st-pct">0</span><small>% Ganadas</small></div>
-      <div><span id="st-streak">0</span><small>Racha</small></div>
-      <div><span id="st-max">0</span><small>Mejor racha</small></div>
+      <div><span id="st-played">0</span><small data-i18n="played">Jugadas</small></div>
+      <div><span id="st-pct">0</span><small data-i18n="winPct">% Ganadas</small></div>
+      <div><span id="st-streak">0</span><small data-i18n="streak">Racha</small></div>
+      <div><span id="st-max">0</span><small data-i18n="maxStreak">Mejor racha</small></div>
     </div>
-    <h3>Distribución de intentos</h3>
+    <h3 data-i18n="distribution">Distribución de intentos</h3>
     <div id="distribution" class="distribution"></div>
     <div id="share-area" class="share-area" hidden>
-      <img id="share-preview" class="share-preview" alt="Vista previa de la imagen para compartir">
-      <label class="toggle"><input type="checkbox" id="share-letters"> Mostrar letras en la imagen (spoiler)</label>
+      <img id="share-preview" class="share-preview" data-i18n-alt="previewAlt" alt="">
+      <label class="toggle"><input type="checkbox" id="share-letters"> <span data-i18n="showLetters">Mostrar letras en la imagen (spoiler)</span></label>
       <div class="share-buttons">
-        <button class="btn primary" id="btn-copy">Copiar imagen</button>
-        <button class="btn" id="btn-share" hidden>Compartir…</button>
+        <button class="btn primary" id="btn-copy" data-i18n="copy">Copiar imagen</button>
+        <button class="btn" id="btn-share" data-i18n="share" hidden>Compartir…</button>
       </div>
       <p class="countdown" id="countdown"></p>
-      <button class="btn ghost" id="btn-new" hidden>Otra palabra</button>
     </div>
   </dialog>
 

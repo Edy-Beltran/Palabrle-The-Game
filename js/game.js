@@ -5,12 +5,12 @@ import {
 import {
   drawBoard, canvasToBlob, copyImage, canShareFiles, shareImage, downloadImage,
 } from './share.js';
+import { t, setLang, getLang, detectLang } from './i18n.js';
 
 const $ = (sel) => document.querySelector(sel);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjklñ', ['enter', ...'zxcvbnm', 'back']];
 const STORE = {
   daily: 'palabrle:daily',
-  practice: 'palabrle:practice',
   stats: 'palabrle:stats',
   seenHelp: 'palabrle:seenHelp',
 };
@@ -20,7 +20,6 @@ const load = (k, fallback) => {
 };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let mode = 'daily';
 let game; // { answer, guesses: [], status: 'playing'|'won'|'lost', day? }
 let current = '';
 let busy = false;
@@ -35,15 +34,8 @@ function newDailyGame() {
   return { day, answer: dailyAnswer(ANSWERS, day), guesses: [], status: 'playing' };
 }
 
-function newPracticeGame(forceNew = false) {
-  const saved = load(STORE.practice, null);
-  if (!forceNew && saved && saved.status === 'playing') return saved;
-  const answer = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
-  return { answer, guesses: [], status: 'playing' };
-}
-
 function persist() {
-  save(mode === 'daily' ? STORE.daily : STORE.practice, game);
+  save(STORE.daily, game);
 }
 
 function loadStats() {
@@ -94,8 +86,8 @@ function buildKeyboard() {
       const b = document.createElement('button');
       b.className = 'key';
       b.dataset.key = k;
-      if (k === 'enter') { b.textContent = 'Enviar'; b.classList.add('wide'); }
-      else if (k === 'back') { b.textContent = '⌫'; b.classList.add('wide'); b.setAttribute('aria-label', 'Borrar'); }
+      if (k === 'enter') { b.dataset.i18n = 'enter'; b.textContent = t('enter'); b.classList.add('wide'); }
+      else if (k === 'back') { b.textContent = '⌫'; b.classList.add('wide'); b.dataset.i18nLabel = 'backspace'; }
       else b.textContent = k;
       row.appendChild(b);
     }
@@ -136,8 +128,7 @@ function renderAll() {
     }
   }
   paintKeyboard();
-  $('#subtitle').textContent = mode === 'daily' ? `Palabra del día #${game.day}` : 'Modo práctica';
-  $('#btn-mode').classList.toggle('active', mode === 'practice');
+  $('#subtitle').textContent = t('daily', game.day);
 }
 
 function paintKeyboard() {
@@ -173,11 +164,9 @@ function handleKey(k) {
   paintRow(game.guesses.length, current);
 }
 
-const WIN_MSGS = ['¡Genial!', '¡Increíble!', '¡Muy bien!', '¡Bien hecho!', '¡Uf, casi!', '¡Por poco!'];
-
 async function submit() {
-  if (current.length < WORD_LENGTH) { shake(); return toast('Faltan letras'); }
-  if (!VALID.has(current)) { shake(); return toast('No está en la lista de palabras'); }
+  if (current.length < WORD_LENGTH) { shake(); return toast(t('notEnough')); }
+  if (!VALID.has(current)) { shake(); return toast(t('notInList')); }
 
   busy = true;
   const r = game.guesses.length;
@@ -190,7 +179,7 @@ async function submit() {
   if (won) game.status = 'won';
   else if (game.guesses.length === MAX_GUESSES) game.status = 'lost';
   persist();
-  if (mode === 'daily' && game.status !== 'playing') recordResult(won);
+  if (game.status !== 'playing') recordResult(won);
 
   await revealRow(r, guess, states);
   [...guess].forEach((ch, i) => { keyStates[ch] = betterState(keyStates[ch], states[i]); });
@@ -199,7 +188,7 @@ async function submit() {
 
   if (won) {
     bounceRow(r);
-    toast(WIN_MSGS[r]);
+    toast(t('win')[r]);
     setTimeout(openStats, 1600);
   } else if (game.status === 'lost') {
     toast(game.answer.toUpperCase(), 2500);
@@ -228,9 +217,8 @@ function bounceRow(r) {
   });
 }
 
-function startMode(m, forceNew = false) {
-  mode = m;
-  game = m === 'daily' ? newDailyGame() : newPracticeGame(forceNew);
+function startGame() {
+  game = newDailyGame();
   current = '';
   persist();
   buildBoard();
@@ -243,10 +231,10 @@ function shareCanvas() {
   const rows = game.guesses.map((g) => ({ letters: g, states: scoreGuess(g, game.answer) }));
   const score = `${game.status === 'won' ? game.guesses.length : 'X'}/${MAX_GUESSES}`;
   return drawBoard({
-    title: mode === 'daily' ? `Palabrle #${game.day}` : 'Palabrle · Práctica',
-    score: mode === 'daily' ? score : `${score} · ${game.answer.toUpperCase()}`,
+    title: `Palabrle #${game.day}`,
+    score,
     rows,
-    showLetters: $('#share-letters').checked || mode === 'practice',
+    showLetters: $('#share-letters').checked,
     footer: location.host ? (location.host + location.pathname).replace(/index\.html$/, '').replace(/\/$/, '') : '',
   });
 }
@@ -268,7 +256,7 @@ function openStats() {
   s.dist.forEach((n, i) => {
     const row = document.createElement('div');
     row.className = 'dist-row';
-    const hl = mode === 'daily' && game.status === 'won' && game.guesses.length === i + 1;
+    const hl = game.status === 'won' && game.guesses.length === i + 1;
     row.innerHTML = `<span>${i + 1}</span><div class="dist-bar${hl ? ' highlight' : ''}" style="width:${Math.max(8, (n / max) * 100)}%">${n}</div>`;
     dist.appendChild(row);
   });
@@ -277,14 +265,11 @@ function openStats() {
   const banner = $('#result-banner');
   banner.hidden = !done;
   if (done) {
-    banner.innerHTML = (game.status === 'won' ? '¡Lo lograste! La palabra era' : 'La palabra era')
+    banner.innerHTML = t(game.status === 'won' ? 'wonBanner' : 'lostBanner')
       + `<span class="answer">${game.answer.toUpperCase()}</span>`;
   }
   $('#share-area').hidden = !done;
-  $('#share-letters').parentElement.hidden = mode === 'practice';
   $('#btn-share').hidden = !canShareFiles();
-  $('#btn-new').hidden = mode !== 'practice';
-  $('#countdown').hidden = mode !== 'daily';
   if (done) updatePreview();
 
   const dlg = $('#dlg-stats');
@@ -295,14 +280,14 @@ async function onCopy() {
   const blobPromise = canvasToBlob(shareCanvas());
   try {
     await copyImage(blobPromise);
-    toast('¡Imagen copiada! Pégala en tu chat');
+    toast(t('copied'));
   } catch {
     const blob = await blobPromise;
     if (canShareFiles()) {
       try { await shareImage(blob); return; } catch { /* cancelado */ }
     } else {
       downloadImage(blob);
-      toast('Tu navegador no deja copiar imágenes: se descargó');
+      toast(t('downloaded'));
     }
   }
 }
@@ -319,15 +304,23 @@ function tickCountdown() {
   const hh = String(Math.floor(s / 3600)).padStart(2, '0');
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
   const ss = String(s % 60).padStart(2, '0');
-  $('#countdown').textContent = `Siguiente palabra en ${hh}:${mm}:${ss}`;
-  if (mode === 'daily' && game.day !== dayNumber() && !$('#dlg-stats').open) startMode('daily');
+  $('#countdown').textContent = t('nextWord', `${hh}:${mm}:${ss}`);
+  if (game.day !== dayNumber() && !$('#dlg-stats').open) startGame();
 }
 
 // ---------- Inicio ----------
 
+function applyLang(lang, persist) {
+  setLang(lang, persist);
+  if (game) renderAll();
+  if ($('#dlg-stats').open) openStats();
+  tickCountdown();
+}
+
 function init() {
   buildKeyboard();
-  startMode('daily');
+  setLang(detectLang());
+  startGame();
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
@@ -339,15 +332,11 @@ function init() {
     }
   });
 
+  $('#btn-lang').onclick = () => applyLang(getLang() === 'es' ? 'en' : 'es', true);
   $('#btn-help').onclick = () => $('#dlg-help').showModal();
   $('#btn-stats').onclick = openStats;
-  $('#btn-mode').onclick = () => {
-    startMode(mode === 'daily' ? 'practice' : 'daily');
-    toast(mode === 'daily' ? 'Palabra del día' : 'Modo práctica');
-  };
   $('#btn-copy').onclick = onCopy;
   $('#btn-share').onclick = onShare;
-  $('#btn-new').onclick = () => { $('#dlg-stats').close(); startMode('practice', true); };
   $('#share-letters').onchange = updatePreview;
 
   document.querySelectorAll('dialog').forEach((d) => {

@@ -271,3 +271,6 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .tile, .row { animation: none !important; }
 }
+
+.topbar-left { display: flex; gap: 6px; }
+.lang-btn { font-size: 0.75rem; letter-spacing: 0.04em; }
