@@ -11,7 +11,6 @@ const $ = (sel) => document.querySelector(sel);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjklñ', ['enter', ...'zxcvbnm', 'back']];
 const STORE = {
   daily: 'palabrle:daily',
-  player: 'palabrle:player',
   stats: 'palabrle:stats',
   seenHelp: 'palabrle:seenHelp',
 };
@@ -277,48 +276,6 @@ function openStats() {
   if (!dlg.open) dlg.showModal();
 }
 
-// ---------- Jugador ----------
-
-const MAX_NAME = 20;
-const getPlayer = () => localStorage.getItem(STORE.player) || '';
-
-function cleanName(raw) {
-  return raw.normalize('NFC').replace(/\s+/g, ' ').trim();
-}
-
-function openPlayer() {
-  const dlg = $('#dlg-player');
-  const required = !getPlayer();
-  dlg.classList.toggle('locked', required);
-  dlg.querySelector('[data-close]').hidden = required;
-  $('#player-name').value = getPlayer();
-  $('#player-error').hidden = true;
-  dlg.showModal();
-  $('#player-name').focus();
-}
-
-function savePlayer(e) {
-  e.preventDefault();
-  const name = cleanName($('#player-name').value);
-  if (name.length < 2 || name.length > MAX_NAME) {
-    $('#player-error').hidden = false;
-    return;
-  }
-  const first = !getPlayer();
-  localStorage.setItem(STORE.player, name);
-  $('#dlg-player').close();
-  renderPlayer();
-  toast(t('playerSaved', name));
-  if (first && !localStorage.getItem(STORE.seenHelp)) {
-    localStorage.setItem(STORE.seenHelp, '1');
-    $('#dlg-help').showModal();
-  }
-}
-
-function renderPlayer() {
-  $('#stats-player').textContent = getPlayer() ? t('playingAs', getPlayer()) : '';
-}
-
 async function onCopy() {
   const blobPromise = canvasToBlob(shareCanvas());
   try {
@@ -356,7 +313,6 @@ function tickCountdown() {
 function applyLang(lang, persist) {
   setLang(lang, persist);
   if (game) renderAll();
-  renderPlayer();
   if ($('#dlg-stats').open) openStats();
   tickCountdown();
 }
@@ -379,9 +335,6 @@ function init() {
   $('#btn-lang').onclick = () => applyLang(getLang() === 'es' ? 'en' : 'es', true);
   $('#btn-help').onclick = () => $('#dlg-help').showModal();
   $('#btn-stats').onclick = openStats;
-  $('#btn-player').onclick = openPlayer;
-  $('#player-form').onsubmit = savePlayer;
-  $('#player-name').oninput = () => { $('#player-error').hidden = true; };
   $('#btn-copy').onclick = onCopy;
   $('#btn-share').onclick = onShare;
   $('#share-letters').onchange = updatePreview;
@@ -390,19 +343,11 @@ function init() {
     d.addEventListener('click', (e) => {
       const r = d.getBoundingClientRect();
       const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      if (d.classList.contains('locked')) return;
       if ((e.target === d && outside) || e.target.closest('[data-close]')) d.close();
     });
   });
 
-  // Sin nombre no se puede cerrar la ventana del jugador.
-  $('#dlg-player').addEventListener('cancel', (e) => {
-    if ($('#dlg-player').classList.contains('locked')) e.preventDefault();
-  });
-
-  renderPlayer();
-  if (!getPlayer()) openPlayer();
-  else if (!localStorage.getItem(STORE.seenHelp)) {
+  if (!localStorage.getItem(STORE.seenHelp)) {
     localStorage.setItem(STORE.seenHelp, '1');
     $('#dlg-help').showModal();
   }

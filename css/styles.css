@@ -274,18 +274,3 @@ main {
 
 .topbar-left { display: flex; gap: 6px; }
 .lang-btn { font-size: 0.75rem; letter-spacing: 0.04em; }
-
-.stats-player { text-align: center; color: var(--muted); font-size: 0.9rem; margin: -6px 0 12px; }
-.player-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.text-input {
-  font: inherit;
-  font-size: 1.1rem;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border-filled);
-  background: var(--bg);
-  color: var(--text);
-  user-select: text;
-}
-.text-input:focus { outline: 2px solid var(--correct); outline-offset: 1px; }
-.field-error { color: var(--accent); font-size: 0.85rem; margin: 0; }

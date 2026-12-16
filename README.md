@@ -8,7 +8,6 @@ Juego de adivinar la palabra del día en 6 intentos, con palabras de 5 letras en
 - Una palabra nueva cada día, la misma para todos (el día 1 fue el 16 de diciembre de 2026).
 - No hace falta escribir acentos (ARBOL vale por ÁRBOL), pero la **Ñ** cuenta como letra propia.
 - **Compartir:** al terminar, el botón *Copiar imagen* copia una imagen del tablero al portapapeles para pegarla en WhatsApp u otro chat. Por defecto la imagen solo muestra los colores, para no revelar la palabra. Hay una casilla para incluir las letras.
-- La primera vez se pide el **nombre del jugador** (para los rankings). Se puede cambiar con el botón de perfil.
 - Estadísticas y racha guardadas en el teléfono de cada jugador.
 - Se puede instalar como app (PWA) y funciona sin internet.
 
